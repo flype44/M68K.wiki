@@ -92,54 +92,54 @@ How to make a M68K Phoenix-core testcase.
        To raise an error and stop the program (sort of exception) we can use STOP #<error> instruction.
        Specifically to the FPGA Phoenix-core, the 'ASSERT ZERO Register' can also stop the program.
 
-`;======================================================================`
-`; Minimal Testcase`
-`; ADDQ #immediate,Dn`
-`;======================================================================`
+;======================================================================
+; Minimal Testcase
+; ADDQ #immediate,Dn
+;======================================================================
 
-`START:   LEA     PRECALC,A0 ; Init Precalculated values`
-         `MOVEQ   #4,D0      ; Init Counter (5 values - 1)`
-         `MOVEQ   #0,D1      ; Init Result (starts at 0)`
-`REPEAT:  ADDQ.B  #2,D1      ; Result = Result + 2`
-         `SUB.B   D1,(A0)+   ; (A0) = (A0) - D1 ==> Should be 0`
-         `BNE     ERROR      ; If (A0) <> 0 Then branch to ERROR`
-         `DBF     D0,REPEAT  ; If D0 < 0 Then decrement D0 and branch to REPEAT`
-`EXIT:    RTS                ; Exit program normally`
-`ERROR:   STOP    #-1        ; Stop program with error`
-`PRECALC: DC.B 2,4,6,8,10    ; Precalculated values`
+START:   LEA     PRECALC,A0 ; Init Precalculated values
+         MOVEQ   #4,D0      ; Init Counter (5 values - 1)
+         MOVEQ   #0,D1      ; Init Result (starts at 0)
+REPEAT:  ADDQ.B  #2,D1      ; Result = Result + 2
+         SUB.B   D1,(A0)+   ; (A0) = (A0) - D1 ==> Should be 0
+         BNE     ERROR      ; If (A0) <> 0 Then branch to ERROR
+         DBF     D0,REPEAT  ; If D0 < 0 Then decrement D0 and branch to REPEAT
+EXIT:    RTS                ; Exit program normally
+ERROR:   STOP    #-1        ; Stop program with error
+PRECALC: DC.B 2,4,6,8,10    ; Precalculated values
 
-`;======================================================================`
-`; Example 1`
-`; Minimal Testcase`
-`; ADDQ #immediate,Dn`
-`;======================================================================`
+;======================================================================
+; Example 1
+; Minimal Testcase
+; ADDQ #immediate,Dn
+;======================================================================
 
-`ASSERT_ZERO EQU 0D0000C`
+ASSERT_ZERO EQU 0D0000C
 
-`START:   MOVEQ   #3,D0             ; D0 = 3`
-`REPEAT:  ADDQ.B  #2,D0             ; D0 = D0 + 2`
-         `SUBQ.B  #5,D0             ; D0 = D0 - 5 ==> Should be 0`
-         `MOVE.L  D0,ASSERT_ZERO    ; Raise error if D0 <> 0`
-`EXIT:    RTS                       ; Stop program`
+START:   MOVEQ   #3,D0             ; D0 = 3
+REPEAT:  ADDQ.B  #2,D0             ; D0 = D0 + 2
+         SUBQ.B  #5,D0             ; D0 = D0 - 5 ==> Should be 0
+         MOVE.L  D0,ASSERT_ZERO    ; Raise error if D0 <> 0
+EXIT:    RTS                       ; Stop program
 
-`;======================================================================`
-`; Example 2`
-`; Minimal Testcase`
-`; ADDQ #immediate,Dn`
-`;======================================================================`
+;======================================================================
+; Example 2
+; Minimal Testcase
+; ADDQ #immediate,Dn
+;======================================================================
 
-`NUM_VALUES  EQU 5`
-`ASSERT_ZERO EQU 0D0000C`
+NUM_VALUES  EQU 5
+ASSERT_ZERO EQU 0D0000C
 
-`START:   LEA     PRECALC,A0        ; Init Precalculated values`
-         `MOVEQ   #NUM_VALUES-1,D0  ; Init Counter (5 values - 1)`
-         `MOVEQ   #0,D1             ; Init Result (starts at 0)`
-`REPEAT:  ADDQ.B  #2,D1             ; Result = Result + 2`
-         `SUBQ.B  D1,(A0)           ; (A0) = (A0) - D1 ==> Should be 0`
-         `MOVE.L  (A0)+,ASSERT_ZERO ; Raise error if (A0) <> 0`
-         `DBF     D0,REPEAT         ; If D0 > 0 Then D0 - 1 and branch to REPEAT`
-`EXIT:    RTS                       ; Stop program`
+START:   LEA     PRECALC,A0        ; Init Precalculated values
+         MOVEQ   #NUM_VALUES-1,D0  ; Init Counter (5 values - 1)
+         MOVEQ   #0,D1             ; Init Result (starts at 0)
+REPEAT:  ADDQ.B  #2,D1             ; Result = Result + 2
+         SUBQ.B  D1,(A0)           ; (A0) = (A0) - D1 ==> Should be 0
+         MOVE.L  (A0)+,ASSERT_ZERO ; Raise error if (A0) <> 0
+         DBF     D0,REPEAT         ; If D0 > 0 Then D0 - 1 and branch to REPEAT
+EXIT:    RTS                       ; Stop program
 
-`PRECALC: DC.B 2,4,6,8,10           ; Precalculated values`
+PRECALC: DC.B 2,4,6,8,10           ; Precalculated values
 
-`;======================================================================`
+;======================================================================
