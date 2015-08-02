@@ -1,11 +1,8 @@
 Welcome to the M68K wiki!
 
 How to make a M68K Phoenix-core testcase.
-Welcome to the M68K wiki!
 
-How to make a M68K Phoenix-core testcase.
-
-1. What is a testcase ?
+**1. What is a testcase ?**
    
    In simple words, a testcase is a program that is specifically written to verify
    that another program works as expected. In our context, the purpose is to check 
@@ -20,7 +17,7 @@ How to make a M68K Phoenix-core testcase.
    in the fact that the code must verify itself that what we are waiting for is really
    what it is computed.
    
-2. Why make a testcase ?
+**2. Why make a testcase ?**
    
    The Motorola 680x0 CPU is, by design, known to be hard to implement. It is a CISC
    (Complex Instruction Set Computer) which means it has many instructions (more than 100) 
@@ -35,7 +32,7 @@ How to make a M68K Phoenix-core testcase.
    Also, a testcase should work for all M68K re-implementation projects. So, making and publishing 
    a testcase surely help the community.
    
-3. How to make a testcase
+**3. How to make a testcase**
    
    A testcase is by definition a self-verifying program. That said, how to do this ?
    Basically, we write a function (a sub-routine) that outputs some results.
@@ -43,17 +40,17 @@ How to make a M68K Phoenix-core testcase.
    If a value differs from a precalculated one, the program stops with an error (STOP #-1), 
    else it exit normally (RTS).
    
-   3.1 GNU/AS specifics
+   **3.1 GNU/AS specifics**
        
        Unlike some compilers, GNU/AS doesn't support Local Labels (prefixed with a '.')
        So just use Global Labels. Here it is not a big deal because testcases are short programs.
        
-   3.2 Some rules
+   **3.2 Some rules**
        
        Only use M68K instructions.
        This means no OS-Calls nor Chipset-Calls.
        
-   3.3 Write the body
+   **3.3 Write the body**
        
        Focus on one instruction, ADDQ.B for example.
        Could be any among the M68K instructions set.
@@ -68,7 +65,7 @@ How to make a M68K Phoenix-core testcase.
        Optimisations are absolutely not necessary as we focus on the behaviour
        of the program, not on the speed.
        
-   3.4 Verify the body
+   **3.4 Verify the body**
        
        Check all computed data. If possible it is better to test one computed value at each iteration, 
        than to test all of them at end of program ; because it is much easier to locate an error 
@@ -89,60 +86,60 @@ How to make a M68K Phoenix-core testcase.
        MOVE.L Dn,ASSERT_ZERO    ; Data register content must be 0
        MOVE.L (An)+,ASSERT_ZERO ; Address register content must be 0
        
-   3.5 Exit program
+   **3.5 Exit program**
        
        Program generally end with a RTS instruction ; this is used when no error is detected.
        To raise an error and stop the program (sort of exception) we can use STOP #<error> instruction.
        Specifically to the FPGA Phoenix-core, the 'ASSERT ZERO Register' can also stop the program.
 
-;======================================================================
-; Minimal Testcase
-; ADDQ #immediate,Dn
-;======================================================================
+`;======================================================================`
+`; Minimal Testcase`
+`; ADDQ #immediate,Dn`
+`;======================================================================`
 
-START:   LEA     PRECALC,A0 ; Init Precalculated values
-         MOVEQ   #4,D0      ; Init Counter (5 values - 1)
-         MOVEQ   #0,D1      ; Init Result (starts at 0)
-REPEAT:  ADDQ.B  #2,D1      ; Result = Result + 2
-         SUB.B   D1,(A0)+   ; (A0) = (A0) - D1 ==> Should be 0
-         BNE     ERROR      ; If (A0) <> 0 Then branch to ERROR
-         DBF     D0,REPEAT  ; If D0 < 0 Then decrement D0 and branch to REPEAT
-EXIT:    RTS                ; Exit program normally
-ERROR:   STOP    #-1        ; Stop program with error
-PRECALC: DC.B 2,4,6,8,10    ; Precalculated values
+`START:   LEA     PRECALC,A0 ; Init Precalculated values`
+         `MOVEQ   #4,D0      ; Init Counter (5 values - 1)`
+         `MOVEQ   #0,D1      ; Init Result (starts at 0)`
+`REPEAT:  ADDQ.B  #2,D1      ; Result = Result + 2`
+         `SUB.B   D1,(A0)+   ; (A0) = (A0) - D1 ==> Should be 0`
+         `BNE     ERROR      ; If (A0) <> 0 Then branch to ERROR`
+         `DBF     D0,REPEAT  ; If D0 < 0 Then decrement D0 and branch to REPEAT`
+`EXIT:    RTS                ; Exit program normally`
+`ERROR:   STOP    #-1        ; Stop program with error`
+`PRECALC: DC.B 2,4,6,8,10    ; Precalculated values`
 
-;======================================================================
-; Example 1
-; Minimal Testcase
-; ADDQ #immediate,Dn
-;======================================================================
+`;======================================================================`
+`; Example 1`
+`; Minimal Testcase`
+`; ADDQ #immediate,Dn`
+`;======================================================================`
 
-ASSERT_ZERO EQU $00D0000C
+`ASSERT_ZERO EQU 0D0000C`
 
-START:   MOVEQ   #3,D0             ; D0 = 3
-REPEAT:  ADDQ.B  #2,D0             ; D0 = D0 + 2
-         SUBQ.B  #5,D0             ; D0 = D0 - 5 ==> Should be 0
-         MOVE.L  D0,ASSERT_ZERO    ; Raise error if D0 <> 0
-EXIT:    RTS                       ; Stop program
+`START:   MOVEQ   #3,D0             ; D0 = 3`
+`REPEAT:  ADDQ.B  #2,D0             ; D0 = D0 + 2`
+         `SUBQ.B  #5,D0             ; D0 = D0 - 5 ==> Should be 0`
+         `MOVE.L  D0,ASSERT_ZERO    ; Raise error if D0 <> 0`
+`EXIT:    RTS                       ; Stop program`
 
-;======================================================================
-; Example 2
-; Minimal Testcase
-; ADDQ #immediate,Dn
-;======================================================================
+`;======================================================================`
+`; Example 2`
+`; Minimal Testcase`
+`; ADDQ #immediate,Dn`
+`;======================================================================`
 
-NUM_VALUES  EQU 5
-ASSERT_ZERO EQU $00D0000C
+`NUM_VALUES  EQU 5`
+`ASSERT_ZERO EQU 0D0000C`
 
-START:   LEA     PRECALC,A0        ; Init Precalculated values
-         MOVEQ   #NUM_VALUES-1,D0  ; Init Counter (5 values - 1)
-         MOVEQ   #0,D1             ; Init Result (starts at 0)
-REPEAT:  ADDQ.B  #2,D1             ; Result = Result + 2
-         SUBQ.B  D1,(A0)           ; (A0) = (A0) - D1 ==> Should be 0
-         MOVE.L  (A0)+,ASSERT_ZERO ; Raise error if (A0) <> 0
-         DBF     D0,REPEAT         ; If D0 > 0 Then D0 - 1 and branch to REPEAT
-EXIT:    RTS                       ; Stop program
+`START:   LEA     PRECALC,A0        ; Init Precalculated values`
+         `MOVEQ   #NUM_VALUES-1,D0  ; Init Counter (5 values - 1)`
+         `MOVEQ   #0,D1             ; Init Result (starts at 0)`
+`REPEAT:  ADDQ.B  #2,D1             ; Result = Result + 2`
+         `SUBQ.B  D1,(A0)           ; (A0) = (A0) - D1 ==> Should be 0`
+         `MOVE.L  (A0)+,ASSERT_ZERO ; Raise error if (A0) <> 0`
+         `DBF     D0,REPEAT         ; If D0 > 0 Then D0 - 1 and branch to REPEAT`
+`EXIT:    RTS                       ; Stop program`
 
-PRECALC: DC.B 2,4,6,8,10           ; Precalculated values
+`PRECALC: DC.B 2,4,6,8,10           ; Precalculated values`
 
-;======================================================================
+`;======================================================================`
